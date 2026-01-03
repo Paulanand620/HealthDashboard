@@ -1,0 +1,1380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tech.Care - HealthCare Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root{
+      --bg: #f6f7f8;
+      --text: #072635;
+      --muted: #707070;
+      --card: #ffffff;
+      --accent: #01F0FF;
+      --accentSoft: #e8f9fa;
+      --shadow: 0 2px 10px rgba(0,0,0,0.04);
+      --border: 1px solid rgba(0,0,0,0.04);
+      --radius-lg: 18px;
+      --radius-xl: 999px;
+
+      --pad-1: clamp(10px, 1.6vw, 14px);
+      --pad-2: clamp(14px, 2vw, 20px);
+      --gap-1: clamp(10px, 1.6vw, 14px);
+      --gap-2: clamp(14px, 2vw, 20px);
+      --gap-3: clamp(18px, 2.4vw, 24px);
+
+      --h1: clamp(22px, 2.2vw, 30px);
+      --h2: clamp(18px, 1.8vw, 24px);
+      --h3: clamp(14px, 1.2vw, 16px);
+      --body: clamp(13px, 1.05vw, 15px);
+      --small: clamp(12px, 0.95vw, 13px);
+    }
+
+    html, body { overflow-x: hidden; }
+
+    body{
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--body);
+    }
+
+    img{ max-width:100%; height:auto; }
+
+    header{
+      margin: var(--pad-2);
+      padding: 10px var(--pad-2);
+      background: var(--card);
+      border-radius: 70px;
+      box-shadow: var(--shadow);
+      border: var(--border);
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: var(--gap-2);
+      min-width: 0;
+    }
+
+    .logo{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: clamp(18px, 1.6vw, 22px);
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .logo-icon{
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display:grid;
+      place-items:center;
+      color:#fff;
+      background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+      flex: 0 0 auto;
+    }
+
+    nav{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap: clamp(8px, 1vw, 14px);
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    nav button{
+      border:none;
+      background: transparent;
+      cursor:pointer;
+      padding: clamp(10px, 1.2vw, 14px) clamp(14px, 1.8vw, 22px);
+      border-radius: var(--radius-xl);
+      font-weight: 900;
+      font-size: clamp(14px, 1.3vw, 18px);
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+    nav button:hover{ background: var(--accentSoft); }
+    nav button.active{ background: var(--accent); }
+
+    .user-profile{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      white-space: nowrap;
+      justify-content:flex-end;
+      min-width: 0;
+    }
+
+    .user-avatar{
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(0,0,0,0.05);
+      flex: 0 0 auto;
+    }
+
+    .user-info{ min-width: 0; }
+    .user-info h4{
+      font-size: clamp(14px, 1.2vw, 18px);
+      font-weight: 900;
+      line-height:1.1;
+    }
+    .user-info p{
+      font-size: var(--small);
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .settings-btn{
+      background: transparent;
+      border:none;
+      cursor:pointer;
+      font-size: 22px;
+      opacity: 0.85;
+    }
+    .settings-btn:hover{ opacity: 1; }
+
+    .menu-btn{
+      display:none;
+      background: #f6f7f8;
+      border: var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor:pointer;
+      font-size: 18px;
+    }
+
+    .mobile-nav{
+      display:none;
+      width: 100%;
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+      padding: 10px;
+      gap: 8px;
+      min-width: 0;
+    }
+    .mobile-nav.open{ display:grid; }
+    .mobile-nav button{
+      width:100%;
+      justify-content:flex-start;
+      border-radius: 14px;
+      font-size: 15px;
+      padding: 12px 14px;
+    }
+
+    .container{
+      padding: 0 var(--pad-2) var(--pad-2);
+      display:grid;
+      gap: var(--gap-2);
+      grid-template-columns: 320px 1fr 380px;
+      grid-template-areas: "sidebar main profile";
+      align-items: start;
+      min-width: 0;
+    }
+
+    .sidebar{ grid-area: sidebar; min-width: 0; }
+    .main-content{ grid-area: main; min-width: 0; }
+    .profile-card{ grid-area: profile; min-width: 0; }
+
+    .sidebar{
+      background: var(--card);
+      border-radius: 16px;
+      border: var(--border);
+      padding: var(--pad-2);
+      max-height: calc(100vh - 170px);
+      overflow:auto;
+    }
+
+    .sidebar-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+    .sidebar-header h2{
+      font-size: var(--h2);
+      font-weight: 900;
+    }
+
+    .patient-list{
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .patient-item{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      transition: background 0.2s ease;
+      min-width: 0;
+    }
+    .patient-item:hover{ background: var(--bg); }
+    .patient-item.active{ background: #D8FCF7; }
+
+    .patient-avatar{
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex: 0 0 auto;
+    }
+
+    .patient-details{ flex: 1; min-width: 0; }
+    .patient-name{
+      font-weight: 900;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .patient-meta{
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      margin-top: 2px;
+      min-width: 0;
+    }
+
+    .main-content{
+      display:flex;
+      flex-direction:column;
+      gap: var(--gap-2);
+      min-width: 0;
+    }
+
+    .page-view{ display:none; min-width: 0; }
+    .page-view.active{ display:block; }
+
+    .card{
+      background: var(--card);
+      border-radius: 16px;
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: var(--pad-2);
+      min-width: 0;
+      width: 100%;
+    }
+
+    .card-header{ margin-bottom: 14px; min-width: 0; }
+    .card-header h2{
+      font-size: var(--h1);
+      font-weight: 950;
+    }
+
+    .overview-grid{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .stat-card{
+      border-radius: 16px;
+      border: var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      padding: 18px;
+      min-width: 0;
+    }
+    .stat-card h3{
+      font-size: var(--small);
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .stat-value{
+      font-size: clamp(22px, 2.2vw, 34px);
+      font-weight: 950;
+    }
+    .stat-change{
+      font-size: 12px;
+      color: #2E7D32;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .bp-box{
+      background: #F4F0FE;
+      padding: var(--pad-2);
+      border-radius: 14px;
+      min-width: 0;
+    }
+
+    .diagnosis-controls{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+    .diagnosis-controls h3{
+      font-size: var(--h2);
+      font-weight: 950;
+    }
+
+    .time-selector{
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      background: #fff;
+      font-weight: 900;
+      cursor:pointer;
+      outline:none;
+      max-width: 100%;
+    }
+
+    .chart-container{
+      position: relative;
+      height: clamp(220px, 28vw, 320px);
+      min-height: 220px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .bp-legend{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 12px;
+      margin-top: 14px;
+      background: rgba(255,255,255,0.55);
+      border: var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .legend-item{ display:flex; flex-direction:column; gap: 8px; min-width:0; }
+    .legend-label{ display:flex; align-items:center; gap: 8px; font-weight: 950; }
+    .legend-color{ width: 14px; height: 14px; border-radius: 50%; }
+    .legend-color.systolic{ background:#E66FD2; }
+    .legend-color.diastolic{ background:#8C6FE6; }
+    .legend-value{ font-size: 22px; font-weight: 950; }
+    .legend-status{ font-size: 12px; color: var(--muted); font-weight: 800; display:flex; gap:6px; align-items:center; }
+
+    .vital-cards{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+      min-width: 0;
+    }
+    .vital-card{
+      border-radius: 14px;
+      padding: 14px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .vital-card.respiratory{ background:#E0F3FA; }
+    .vital-card.temperature{ background:#FFE6E9; }
+    .vital-card.heart{ background:#FFE6F1; }
+
+    .vital-icon{
+      width: 72px; height: 72px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.6);
+      display:grid;
+      place-items:center;
+      font-size: 38px;
+      margin: 0 auto;
+    }
+    .vital-label{ font-weight: 900; }
+    .vital-value{ font-size: clamp(18px, 1.8vw, 28px); font-weight: 950; }
+    .vital-status{ font-size: 12px; font-weight: 800; color: var(--text); opacity: 0.9; }
+
+    .table-wrapper{
+      width:100%;
+      overflow-x:auto;
+      border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
+      min-width: 0;
+    }
+    .diagnostic-table{
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+    .diagnostic-table th{
+      background: #f6f7f8;
+      font-weight: 950;
+      text-align:left;
+      padding: 12px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .diagnostic-table td{
+      border-bottom: 1px solid #f2f2f2;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    .list{ display:flex; flex-direction:column; gap: 12px; min-width: 0; }
+
+    .row-card{
+      border-radius: 14px;
+      border: var(--border);
+      background: #fff;
+      padding: 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .row-left{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-icon{
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: #f6f7f8;
+      display:grid;
+      place-items:center;
+      font-size: 20px;
+      flex: 0 0 auto;
+    }
+
+    .row-title{
+      font-weight: 950;
+      font-size: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .row-sub{
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .row-right{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+      min-width: 0;
+    }
+
+    .pill{
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      background: #f6f7f8;
+      border: 1px solid rgba(0,0,0,0.04);
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .pill.ok{ background:#E7FBF9; }
+    .pill.warn{ background:#FFF3E0; }
+    .pill.due{ background:#FFE6E9; }
+
+    .btn{
+      padding: 10px 14px;
+      border-radius: 999px;
+      border:none;
+      cursor:pointer;
+      font-weight: 950;
+      background: var(--accent);
+      max-width: 100%;
+    }
+    .btn:hover{ filter: brightness(0.96); }
+
+    .amount{ font-weight: 950; font-size: 15px; white-space: nowrap; }
+    .amount.pos{ color:#2E7D32; }
+    .amount.neg{ color:#C62828; }
+
+    .message-preview{
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  /* Multi-line clamp */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  /* Standard property (for lint / future support) */
+  line-clamp: 2;
+
+  /* Optional: improves consistent line height */
+  line-height: 1.3;
+}
+
+    .profile-avatar-large{
+      width: min(200px, 70%);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 16px auto;
+      border: 2px solid rgba(0,0,0,0.05);
+    }
+
+    .profile-name{
+      font-size: var(--h2);
+      font-weight: 950;
+      margin-bottom: 14px;
+    }
+
+    .profile-info{
+      text-align:left;
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .info-row{ display:flex; gap: 12px; align-items:center; min-width: 0; }
+    .info-icon{
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: #f6f7f8;
+      display:grid;
+      place-items:center;
+      flex: 0 0 auto;
+    }
+    .info-label{ font-size: 12px; color: var(--muted); font-weight: 900; }
+    .info-value{ font-size: 14px; font-weight: 950; word-break: break-word; }
+
+    .show-info-btn{
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border:none;
+      border-radius: 999px;
+      background: var(--accent);
+      font-weight: 950;
+      cursor:pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .show-info-btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(1,240,255,0.25);
+    }
+
+    .lab-results{
+      margin-top: 14px;
+      max-height: 0;
+      overflow:hidden;
+      opacity: 0;
+      transition: max-height 0.35s ease, opacity 0.35s ease;
+      text-align:left;
+      min-width: 0;
+    }
+    .lab-results.expanded{ max-height: 520px; opacity: 1; }
+    .lab-results h3{
+      font-size: var(--h2);
+      font-weight: 950;
+      margin: 10px 0 10px;
+      text-align:center;
+    }
+    .lab-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f2f2f2;
+      font-weight: 800;
+      min-width: 0;
+    }
+
+    @media (max-width: 1200px){
+      .container{
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "main"
+          "profile"
+          "sidebar";
+      }
+      .sidebar{ max-height: 420px; }
+    }
+
+    @media (max-width: 900px){
+      header{
+        border-radius: 18px;
+        grid-template-columns: auto 1fr auto;
+      }
+      .user-info{ display:none; }
+      .overview-grid{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+
+      .row-card{ flex-direction: column; align-items: stretch; }
+      .row-right{
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        justify-content: stretch;
+      }
+      .pill, .btn{ width: 100%; text-align:center; }
+      .row-right .btn{ grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 768px){
+      header{
+        grid-template-columns: auto 1fr auto;
+        gap: 10px;
+        padding: 10px 12px;
+        margin: 12px;
+      }
+
+      nav{ display:none; }
+      .menu-btn{ display:inline-flex; justify-content:center; align-items:center; }
+
+      .container{ padding: 0 12px 14px; gap: 12px; }
+      .overview-grid{ grid-template-columns: 1fr; }
+      .bp-legend{ grid-template-columns: 1fr; }
+      .vital-cards{ grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 420px){
+      .logo-icon{ width: 40px; height: 40px; }
+      .user-avatar{ width: 42px; height: 42px; }
+      .row-title{ font-size: 15px; }
+      .row-sub{ font-size: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <span>Tech.Care</span>
+  </div>
+
+  <nav id="navigationMenu"></nav>
+
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+
+  <div class="user-profile">
+    <img src="https://i.pravatar.cc/150?img=47" alt="Dr. Jose Simmons" class="user-avatar" />
+    <div class="user-info">
+      <h4>Dr. Jose Simmons</h4>
+      <p>General Practitioner</p>
+    </div>
+    <button class="settings-btn" aria-label="Settings">⚙️</button>
+  </div>
+
+  <div class="mobile-nav" id="mobileNav"></div>
+</header>
+
+<div class="container">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>Patients</h2>
+      <span>🔍</span>
+    </div>
+    <div id="patientList" class="patient-list"></div>
+  </aside>
+
+  <main class="main-content">
+    <div id="overviewPage" class="page-view">
+      <div class="card">
+        <div class="card-header">
+          <h2>Dashboard Overview</h2>
+        </div>
+        <div class="overview-grid">
+          <div class="stat-card">
+            <h3>Total Patients</h3>
+            <div class="stat-value" id="statTotalPatients">0</div>
+            <div class="stat-change">↗ +12% from last month</div>
+          </div>
+          <div class="stat-card">
+            <h3>Appointments Today</h3>
+            <div class="stat-value" id="statAppointmentsToday">0</div>
+            <div class="stat-change" id="statAppointmentsNote">—</div>
+          </div>
+          <div class="stat-card">
+            <h3>Unread Messages</h3>
+            <div class="stat-value" id="statUnreadMessages">0</div>
+            <div class="stat-change">Keep up with patient updates</div>
+          </div>
+          <div class="stat-card">
+            <h3>Revenue (This Month)</h3>
+            <div class="stat-value" id="statRevenue">$0</div>
+            <div class="stat-change">↗ +18% from last month</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Recent Activity</h2>
+        </div>
+        <div id="recentActivityList" class="list"></div>
+      </div>
+    </div>
+
+    <div id="patientsPage" class="page-view active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Diagnosis History</h2>
+        </div>
+
+        <div class="bp-box">
+          <div class="diagnosis-controls">
+            <h3>Blood Pressure</h3>
+            <select class="time-selector" id="timeFilter">
+              <option value="6" selected>Last 6 months</option>
+              <option value="12">Last 12 months</option>
+            </select>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="bloodPressureChart"></canvas>
+          </div>
+
+          <div class="bp-legend">
+            <div class="legend-item">
+              <div class="legend-label">
+                <span class="legend-color systolic"></span>
+                <span>Systolic</span>
+              </div>
+              <div class="legend-value" id="systolicValue">-</div>
+              <div class="legend-status"><span>⬆️</span><span>Higher than Average</span></div>
+            </div>
+
+            <div class="legend-item">
+              <div class="legend-label">
+                <span class="legend-color diastolic"></span>
+                <span>Diastolic</span>
+              </div>
+              <div class="legend-value" id="diastolicValue">-</div>
+              <div class="legend-status"><span>⬇️</span><span>Lower than Average</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vital-cards">
+          <div class="vital-card respiratory">
+            <div class="vital-icon">🫁</div>
+            <div class="vital-label">Respiratory Rate</div>
+            <div class="vital-value" id="vitalResp">-</div>
+            <div class="vital-status">Normal</div>
+          </div>
+
+          <div class="vital-card temperature">
+            <div class="vital-icon">🌡️</div>
+            <div class="vital-label">Temperature</div>
+            <div class="vital-value" id="vitalTemp">-</div>
+            <div class="vital-status">Normal</div>
+          </div>
+
+          <div class="vital-card heart">
+            <div class="vital-icon">❤️</div>
+            <div class="vital-label">Heart Rate</div>
+            <div class="vital-value" id="vitalHeart">-</div>
+            <div class="vital-status">Normal</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Diagnostic List</h2>
+        </div>
+        <div class="table-wrapper">
+          <table class="diagnostic-table">
+            <thead>
+              <tr>
+                <th>Problem/Diagnosis</th>
+                <th>Description</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="diagnosticList"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="schedulePage" class="page-view">
+      <div class="card">
+        <div class="card-header">
+          <h2>Schedule</h2>
+        </div>
+        <div id="scheduleList" class="list"></div>
+      </div>
+    </div>
+
+    <div id="messagePage" class="page-view">
+      <div class="card">
+        <div class="card-header">
+          <h2>Messages</h2>
+        </div>
+        <div id="messageList" class="list"></div>
+      </div>
+    </div>
+
+    <div id="transactionsPage" class="page-view">
+      <div class="card">
+        <div class="card-header">
+          <h2>Transactions</h2>
+        </div>
+        <div id="transactionList" class="list"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="profile-card">
+    <img src="https://i.pravatar.cc/300?img=33" alt="Patient" class="profile-avatar-large" id="profileAvatar" />
+    <div class="profile-name" id="patientName">-</div>
+    <div class="profile-info" id="profileInfo"></div>
+
+    <button class="show-info-btn" id="showInfoBtn">Show All Information</button>
+
+    <div class="lab-results" id="labResults">
+      <h3>Lab Results</h3>
+      <div class="lab-item"><span>Blood Tests</span><span>📥</span></div>
+      <div class="lab-item"><span>CT Scans</span><span>📥</span></div>
+      <div class="lab-item"><span>Radiology Reports</span><span>📥</span></div>
+      <div class="lab-item"><span>X-Rays</span><span>📥</span></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const navigationItems = [
+    { icon: '🏠', label: 'Overview', id: 'overview' },
+    { icon: '👥', label: 'Patients', id: 'patients', active: true },
+    { icon: '📅', label: 'Schedule', id: 'schedule' },
+    { icon: '💬', label: 'Message', id: 'message' },
+    { icon: '💳', label: 'Transactions', id: 'transactions' }
+  ];
+
+  function renderNavigation() {
+    const nav = document.getElementById('navigationMenu');
+    const mobileNav = document.getElementById('mobileNav');
+
+    const html = navigationItems.map(item => `
+      <button type="button" class="${item.active ? 'active' : ''}" onclick="switchNavItem('${item.id}', true)">
+        <span style="opacity:0.9">${item.icon}</span>
+        <span>${item.label}</span>
+      </button>
+    `).join('');
+
+    nav.innerHTML = html;
+    mobileNav.innerHTML = html;
+  }
+
+  function switchNavItem(itemId, closeMobile = false) {
+    navigationItems.forEach(item => item.active = (item.id === itemId));
+    renderNavigation();
+
+    document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+    const pageMap = {
+      overview: 'overviewPage',
+      patients: 'patientsPage',
+      schedule: 'schedulePage',
+      message: 'messagePage',
+      transactions: 'transactionsPage'
+    };
+    const target = document.getElementById(pageMap[itemId]);
+    if (target) target.classList.add('active');
+
+    if (closeMobile) {
+      document.getElementById('mobileNav').classList.remove('open');
+      document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  renderNavigation();
+
+  const menuBtn = document.getElementById('menuBtn');
+  menuBtn.addEventListener('click', () => {
+    const mobileNav = document.getElementById('mobileNav');
+    mobileNav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', mobileNav.classList.contains('open') ? 'true' : 'false');
+  });
+
+  document.addEventListener('click', (e) => {
+    const mobileNav = document.getElementById('mobileNav');
+    if (!mobileNav.classList.contains('open')) return;
+    if (mobileNav.contains(e.target) || menuBtn.contains(e.target)) return;
+    mobileNav.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  });
+
+  /* ✅ UPDATED: Added 10 more patients */
+  const patients = [
+    {
+      name: 'Jessica Taylor', age: 28, gender: 'Female', img: 33, active: true,
+      dob: 'August 23, 1996', phone: '(415) 555-1234', emergency: '(415) 555-5678',
+      insurance: 'Blue Cross Blue Shield',
+      vitals: { respiratory: 20, temperature: 98.6, heartRate: 78 },
+      bp12: {
+        systolic:  [122,125,130,128,126,124,120,118,160,110,150,160],
+        diastolic: [82,84,86,85,83,81,80,85,78,90,70,78]
+      },
+      diagnosis: [
+        { problem: 'Hypertension', description: 'Chronic high blood pressure', status: 'Under Observation' },
+        { problem: 'Type 2 Diabetes', description: 'Insulin resistance condition', status: 'Cured' },
+        { problem: 'Asthma', description: 'Respiratory condition', status: 'Inactive' }
+      ]
+    },
+    {
+      name: 'Emily Williams', age: 18, gender: 'Female', img: 1,
+      dob: 'March 12, 2006', phone: '(415) 555-9012', emergency: '(415) 555-9013',
+      insurance: 'Aetna Health',
+      vitals: { respiratory: 18, temperature: 98.2, heartRate: 72 },
+      bp12: {
+        systolic:  [110,112,113,114,115,116,115,120,118,122,119,117],
+        diastolic: [70,71,72,73,74,75,75,78,76,80,77,75]
+      },
+      diagnosis: [
+        { problem: 'Seasonal Allergies', description: 'Allergic rhinitis', status: 'Under Treatment' }
+      ]
+    },
+    {
+      name: 'Ryan Johnson', age: 45, gender: 'Male', img: 12,
+      dob: 'July 8, 1979', phone: '(415) 555-2345', emergency: '(415) 555-2346',
+      insurance: 'United Healthcare',
+      vitals: { respiratory: 22, temperature: 99.1, heartRate: 82 },
+      bp12: {
+        systolic:  [132,134,136,137,139,141,135,138,142,140,136,139],
+        diastolic: [86,87,88,89,90,92,88,90,92,89,87,90]
+      },
+      diagnosis: [
+        { problem: 'Pre-Hypertension', description: 'Elevated blood pressure', status: 'Under Observation' },
+        { problem: 'High Cholesterol', description: 'Elevated LDL levels', status: 'Under Treatment' }
+      ]
+    },
+    {
+      name: 'David Thompson', age: 67, gender: 'Male', img: 51,
+      dob: 'April 3, 1957', phone: '(415) 555-0123', emergency: '(415) 555-0124',
+      insurance: 'Medicare Advantage',
+      vitals: { respiratory: 22, temperature: 98.9, heartRate: 85 },
+      bp12: {
+        systolic:  [148,150,151,152,153,154,152,155,158,154,156,155],
+        diastolic: [92,93,93,94,95,96,94,96,98,95,97,96]
+      },
+      diagnosis: [
+        { problem: 'Type 2 Diabetes', description: 'Chronic high blood sugar', status: 'Under Treatment' },
+        { problem: 'Hypertension', description: 'Stage 2 high blood pressure', status: 'Under Treatment' },
+        { problem: 'High Cholesterol', description: 'Elevated lipid levels', status: 'Under Treatment' }
+      ]
+    },
+
+    /* ✅ 10 more patients */
+    {
+      name: 'Sophia Martinez', age: 34, gender: 'Female', img: 20,
+      dob: 'May 16, 1990', phone: '(415) 555-2001', emergency: '(415) 555-2002',
+      insurance: 'Kaiser Permanente',
+      vitals: { respiratory: 19, temperature: 98.4, heartRate: 76 },
+      bp12: { systolic: [118,120,122,121,119,117,116,118,119,121,120,118], diastolic: [78,79,80,80,79,78,77,78,79,80,79,78] },
+      diagnosis: [{ problem: 'Migraine', description: 'Recurring headaches', status: 'Under Treatment' }]
+    },
+    {
+      name: 'Ethan Parker', age: 52, gender: 'Male', img: 58,
+      dob: 'Feb 02, 1972', phone: '(415) 555-3001', emergency: '(415) 555-3002',
+      insurance: 'Cigna',
+      vitals: { respiratory: 20, temperature: 98.7, heartRate: 84 },
+      bp12: { systolic: [140,142,141,145,143,142,144,146,145,144,143,142], diastolic: [88,89,90,92,91,90,91,93,92,91,90,89] },
+      diagnosis: [{ problem: 'Hypertension', description: 'Elevated BP', status: 'Under Treatment' }]
+    },
+    {
+      name: 'Ava Robinson', age: 26, gender: 'Female', img: 24,
+      dob: 'Nov 11, 1998', phone: '(415) 555-4001', emergency: '(415) 555-4002',
+      insurance: 'Blue Shield',
+      vitals: { respiratory: 18, temperature: 98.1, heartRate: 70 },
+      bp12: { systolic: [112,113,114,115,114,113,112,111,112,113,114,113], diastolic: [72,72,73,74,73,72,71,71,72,72,73,72] },
+      diagnosis: [{ problem: 'Anxiety', description: 'General anxiety symptoms', status: 'Under Observation' }]
+    },
+    {
+      name: 'Noah Campbell', age: 41, gender: 'Male', img: 32,
+      dob: 'Jun 22, 1983', phone: '(415) 555-5001', emergency: '(415) 555-5002',
+      insurance: 'Aetna',
+      vitals: { respiratory: 21, temperature: 98.9, heartRate: 88 },
+      bp12: { systolic: [130,132,135,134,133,131,130,132,134,133,132,131], diastolic: [84,85,86,86,85,84,83,84,85,85,84,84] },
+      diagnosis: [{ problem: 'High Cholesterol', description: 'Elevated LDL', status: 'Under Treatment' }]
+    },
+    {
+      name: 'Olivia Bennett', age: 60, gender: 'Female', img: 65,
+      dob: 'Sep 09, 1964', phone: '(415) 555-6001', emergency: '(415) 555-6002',
+      insurance: 'Medicare',
+      vitals: { respiratory: 20, temperature: 98.5, heartRate: 80 },
+      bp12: { systolic: [135,136,138,140,139,138,137,136,138,139,140,138], diastolic: [86,86,87,88,88,87,86,86,87,87,88,87] },
+      diagnosis: [{ problem: 'Arthritis', description: 'Joint pain and stiffness', status: 'Under Treatment' }]
+    },
+    {
+      name: 'Liam Hughes', age: 29, gender: 'Male', img: 29,
+      dob: 'Jan 14, 1995', phone: '(415) 555-7001', emergency: '(415) 555-7002',
+      insurance: 'United Healthcare',
+      vitals: { respiratory: 19, temperature: 98.3, heartRate: 74 },
+      bp12: { systolic: [118,119,120,121,120,119,118,117,118,119,120,119], diastolic: [76,76,77,78,77,76,75,75,76,76,77,76] },
+      diagnosis: [{ problem: 'GERD', description: 'Acid reflux symptoms', status: 'Under Treatment' }]
+    },
+    {
+      name: 'Mia Collins', age: 38, gender: 'Female', img: 40,
+      dob: 'Oct 30, 1986', phone: '(415) 555-8001', emergency: '(415) 555-8002',
+      insurance: 'Cigna',
+      vitals: { respiratory: 18, temperature: 98.2, heartRate: 73 },
+      bp12: { systolic: [124,125,126,127,128,127,126,125,126,127,128,127], diastolic: [80,81,82,82,83,82,81,80,81,82,83,82] },
+      diagnosis: [{ problem: 'Thyroid Disorder', description: 'Hypothyroidism', status: 'Under Treatment' }]
+    },
+    {
+      name: 'Jackson Lee', age: 50, gender: 'Male', img: 14,
+      dob: 'Dec 05, 1974', phone: '(415) 555-9001', emergency: '(415) 555-9002',
+      insurance: 'Kaiser Permanente',
+      vitals: { respiratory: 22, temperature: 99.0, heartRate: 86 },
+      bp12: { systolic: [138,139,140,142,141,140,139,138,139,140,141,140], diastolic: [88,88,89,90,90,89,88,88,88,89,90,89] },
+      diagnosis: [{ problem: 'Sleep Apnea', description: 'Breathing interruptions during sleep', status: 'Under Observation' }]
+    },
+    {
+      name: 'Amelia Davis', age: 23, gender: 'Female', img: 56,
+      dob: 'Apr 18, 2001', phone: '(415) 555-1010', emergency: '(415) 555-1011',
+      insurance: 'Blue Cross',
+      vitals: { respiratory: 18, temperature: 98.0, heartRate: 68 },
+      bp12: { systolic: [110,111,112,113,112,111,110,109,110,111,112,111], diastolic: [70,70,71,72,71,70,69,69,70,70,71,70] },
+      diagnosis: [{ problem: 'Vitamin D Deficiency', description: 'Low vitamin D levels', status: 'Under Treatment' }]
+    },
+    {
+      name: 'Benjamin Scott', age: 44, gender: 'Male', img: 9,
+      dob: 'Aug 29, 1980', phone: '(415) 555-1111', emergency: '(415) 555-1112',
+      insurance: 'Aetna',
+      vitals: { respiratory: 20, temperature: 98.6, heartRate: 79 },
+      bp12: { systolic: [128,129,130,132,131,130,129,128,129,130,131,130], diastolic: [82,82,83,84,84,83,82,82,82,83,84,83] },
+      diagnosis: [{ problem: 'Pre-Diabetes', description: 'Elevated glucose levels', status: 'Under Observation' }]
+    },
+    {
+      name: 'Charlotte Young', age: 57, gender: 'Female', img: 45,
+      dob: 'Jun 10, 1967', phone: '(415) 555-1212', emergency: '(415) 555-1213',
+      insurance: 'Medicare Advantage',
+      vitals: { respiratory: 19, temperature: 98.4, heartRate: 77 },
+      bp12: { systolic: [134,136,135,137,138,137,136,135,136,137,138,137], diastolic: [85,86,86,87,88,87,86,85,86,87,88,87] },
+      diagnosis: [{ problem: 'Osteoporosis', description: 'Reduced bone density', status: 'Under Treatment' }]
+    },
+    {
+      name: 'Henry Adams', age: 31, gender: 'Male', img: 61,
+      dob: 'Mar 03, 1993', phone: '(415) 555-1313', emergency: '(415) 555-1314',
+      insurance: 'United Healthcare',
+      vitals: { respiratory: 18, temperature: 98.3, heartRate: 72 },
+      bp12: { systolic: [120,121,122,123,122,121,120,119,120,121,122,121], diastolic: [78,78,79,80,79,78,77,77,78,78,79,78] },
+      diagnosis: [{ problem: 'Eczema', description: 'Skin irritation and itching', status: 'Under Treatment' }]
+    }
+  ];
+
+  patients.forEach(p => {
+    p.bp6 = { systolic: p.bp12.systolic.slice(-6), diastolic: p.bp12.diastolic.slice(-6) };
+  });
+
+  const schedules = [
+    { time: '09:00 AM', duration: '30 mins', patient: 'Jessica Taylor', type: 'Follow-up Consultation', status: 'Confirmed' },
+    { time: '10:15 AM', duration: '20 mins', patient: 'Ryan Johnson', type: 'Blood Pressure Check', status: 'Confirmed' },
+    { time: '11:30 AM', duration: '45 mins', patient: 'Emily Williams', type: 'Allergy Review', status: 'Pending' },
+    { time: '02:00 PM', duration: '30 mins', patient: 'David Thompson', type: 'Diabetes Management', status: 'Confirmed' }
+  ];
+
+  const messages = [
+    { from: 'Jessica Taylor', when: '10 mins ago', unread: true, text: 'Hi Doctor, my BP readings were higher this morning. Should I adjust my medication?' },
+    { from: 'Ryan Johnson', when: '1 hour ago', unread: false, text: 'Thanks for the check-up. I started the diet plan and will update you in a week.' },
+    { from: 'Emily Williams', when: '2 hours ago', unread: true, text: 'I’m getting sneezing again at night. Can we review allergy meds before my appointment?' },
+    { from: 'David Thompson', when: 'Yesterday', unread: false, text: 'I uploaded my glucose logs. Please let me know if you want changes in insulin timing.' }
+  ];
+
+  const transactions = [
+    { date: 'Jan 02, 2026', patient: 'Jessica Taylor', desc: 'Consultation Fee', amount: 150, type: 'credit' },
+    { date: 'Jan 02, 2026', patient: 'Ryan Johnson', desc: 'Vitals Check', amount: 60, type: 'credit' },
+    { date: 'Jan 01, 2026', patient: 'Emily Williams', desc: 'Lab Panel (Allergy)', amount: 110, type: 'credit' },
+    { date: 'Dec 30, 2025', patient: 'David Thompson', desc: 'Medication Refill', amount: 45, type: 'debit' }
+  ];
+
+  let selectedPatient = patients.find(p => p.active) || patients[0];
+
+  function getMonthLabels(monthCount) {
+    const now = new Date();
+    const labels = [];
+    for (let i = monthCount - 1; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      labels.push(d.toLocaleString('en-US', { month: 'short' }) + ', ' + d.getFullYear());
+    }
+    return labels;
+  }
+  function getBpForRange(patient, months) {
+    return months === 12 ? patient.bp12 : patient.bp6;
+  }
+
+  function selectPatient(patient) {
+    selectedPatient = patient;
+    patients.forEach(p => p.active = false);
+    patient.active = true;
+    renderPatientList();
+    updateDashboard();
+  }
+
+  function renderPatientList() {
+    const patientList = document.getElementById('patientList');
+    patientList.innerHTML = '';
+
+    patients.forEach(patient => {
+      const item = document.createElement('div');
+      item.className = 'patient-item' + (patient.active ? ' active' : '');
+      item.innerHTML = `
+        <img src="https://i.pravatar.cc/150?img=${patient.img}" class="patient-avatar" alt="${patient.name}">
+        <div class="patient-details">
+          <div class="patient-name">${patient.name}</div>
+          <div class="patient-meta">${patient.gender}, ${patient.age}</div>
+        </div>
+        <div style="opacity:0.7;font-weight:900;">⋯</div>
+      `;
+      item.addEventListener('click', () => selectPatient(patient));
+      patientList.appendChild(item);
+    });
+
+    const unread = messages.filter(m => m.unread).length;
+    const revenue = transactions.filter(t => t.type === 'credit').reduce((s,t)=>s+t.amount,0);
+
+    document.getElementById('statTotalPatients').textContent = patients.length;
+    document.getElementById('statAppointmentsToday').textContent = schedules.length;
+    document.getElementById('statAppointmentsNote').textContent = `↗ ${Math.min(3, schedules.length)} completed`;
+    document.getElementById('statUnreadMessages').textContent = unread;
+    document.getElementById('statRevenue').textContent = `$${revenue.toFixed(0)}`;
+  }
+
+  function renderSchedule() {
+    const el = document.getElementById('scheduleList');
+    el.innerHTML = schedules.map(s => `
+      <div class="row-card">
+        <div class="row-left">
+          <div class="row-icon">📅</div>
+          <div style="min-width:0;">
+            <div class="row-title">${s.time} • ${s.patient}</div>
+            <div class="row-sub">${s.type} • ${s.duration}</div>
+          </div>
+        </div>
+        <div class="row-right">
+          <span class="pill ${s.status === 'Confirmed' ? 'ok' : 'warn'}">${s.status}</span>
+          <button class="btn" type="button">View</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderMessages() {
+    const el = document.getElementById('messageList');
+    el.innerHTML = messages.map(m => `
+      <div class="row-card" style="${m.unread ? 'background:#E0F3FA;' : ''}">
+        <div class="row-left">
+          <img src="https://i.pravatar.cc/80?u=${encodeURIComponent(m.from)}" alt="${m.from}"
+               style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(0,0,0,0.05);" />
+          <div style="min-width:0;">
+            <div class="row-title">${m.from}</div>
+            <div class="row-sub message-preview">${m.text}</div>
+          </div>
+        </div>
+        <div class="row-right">
+          <span class="pill">${m.when}</span>
+          <span class="pill ${m.unread ? 'due' : 'ok'}">${m.unread ? 'Unread' : 'Read'}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderTransactions() {
+    const el = document.getElementById('transactionList');
+    el.innerHTML = transactions.map(t => `
+      <div class="row-card">
+        <div class="row-left">
+          <div class="row-icon">💳</div>
+          <div style="min-width:0;">
+            <div class="row-title">${t.patient} • ${t.desc}</div>
+            <div class="row-sub">${t.date}</div>
+          </div>
+        </div>
+        <div class="row-right">
+          <span class="pill">${t.type === 'credit' ? 'Payment' : 'Charge'}</span>
+          <span class="amount ${t.type === 'credit' ? 'pos' : 'neg'}">
+            ${t.type === 'credit' ? '+' : '-'}$${t.amount.toFixed(2)}
+          </span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderRecentActivity() {
+    const el = document.getElementById('recentActivityList');
+    const unread = messages.find(m => m.unread);
+    const acts = [
+      { icon: '📊', title: `${selectedPatient.name} - BP chart updated`, sub: 'Vitals and diagnosis history refreshed' },
+      { icon: '📅', title: `Next appointment: ${schedules[0].patient}`, sub: `${schedules[0].time} • ${schedules[0].type}` },
+      { icon: '💬', title: unread ? `New message from ${unread.from}` : 'No unread messages', sub: unread ? unread.text : 'All caught up' },
+      { icon: '💳', title: `Latest transaction: ${transactions[0].patient}`, sub: `${transactions[0].desc} • $${transactions[0].amount}` }
+    ];
+    el.innerHTML = acts.map(a => `
+      <div class="row-card">
+        <div class="row-left">
+          <div class="row-icon">${a.icon}</div>
+          <div style="min-width:0;">
+            <div class="row-title">${a.title}</div>
+            <div class="row-sub">${a.sub}</div>
+          </div>
+        </div>
+        <div class="row-right"><span class="pill ok">Live</span></div>
+      </div>
+    `).join('');
+  }
+
+  const timeFilterEl = document.getElementById('timeFilter');
+  const initialMonths = parseInt(timeFilterEl.value, 10);
+  const initialBp = getBpForRange(selectedPatient, initialMonths);
+
+  const ctx = document.getElementById('bloodPressureChart').getContext('2d');
+  let chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: getMonthLabels(initialMonths),
+      datasets: [{
+        label: 'Systolic',
+        data: initialBp.systolic,
+        borderColor: '#E66FD2',
+        backgroundColor: 'rgba(230,111,210,0.10)',
+        tension: 0.4,
+        pointRadius: 6,
+        pointBackgroundColor: '#E66FD2'
+      }, {
+        label: 'Diastolic',
+        data: initialBp.diastolic,
+        borderColor: '#8C6FE6',
+        backgroundColor: 'rgba(140,111,230,0.10)',
+        tension: 0.4,
+        pointRadius: 6,
+        pointBackgroundColor: '#8C6FE6'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: false, min: 60, max: 180 } }
+    }
+  });
+
+  function updateDashboard() {
+    const months = parseInt(timeFilterEl.value, 10);
+    const bp = getBpForRange(selectedPatient, months);
+
+    document.getElementById('patientName').textContent = selectedPatient.name;
+    document.getElementById('profileAvatar').src = `https://i.pravatar.cc/300?img=${selectedPatient.img}`;
+
+    const profileInfo = document.getElementById('profileInfo');
+    profileInfo.innerHTML = `
+      <div class="info-row">
+        <div class="info-icon">📅</div>
+        <div>
+          <div class="info-label">Date of Birth</div>
+          <div class="info-value">${selectedPatient.dob}</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">👤</div>
+        <div>
+          <div class="info-label">Gender</div>
+          <div class="info-value">${selectedPatient.gender}</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">📞</div>
+        <div>
+          <div class="info-label">Contact Info</div>
+          <div class="info-value">${selectedPatient.phone}</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🚨</div>
+        <div>
+          <div class="info-label">Emergency Contact</div>
+          <div class="info-value">${selectedPatient.emergency}</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🛡️</div>
+        <div>
+          <div class="info-label">Insurance Provider</div>
+          <div class="info-value">${selectedPatient.insurance}</div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('vitalResp').textContent = `${selectedPatient.vitals.respiratory} bpm`;
+    document.getElementById('vitalTemp').textContent = `${selectedPatient.vitals.temperature}°F`;
+    document.getElementById('vitalHeart').textContent = `${selectedPatient.vitals.heartRate} bpm`;
+
+    chart.data.labels = getMonthLabels(months);
+    chart.data.datasets[0].data = bp.systolic;
+    chart.data.datasets[1].data = bp.diastolic;
+    chart.update();
+
+    document.getElementById('systolicValue').textContent = bp.systolic[bp.systolic.length - 1];
+    document.getElementById('diastolicValue').textContent = bp.diastolic[bp.diastolic.length - 1];
+
+    document.getElementById('diagnosticList').innerHTML = selectedPatient.diagnosis.map(d => `
+      <tr>
+        <td>${d.problem}</td>
+        <td>${d.description}</td>
+        <td>${d.status}</td>
+      </tr>
+    `).join('');
+
+    renderRecentActivity();
+  }
+
+  timeFilterEl.addEventListener('change', updateDashboard);
+
+  document.getElementById('showInfoBtn').addEventListener('click', function(){
+    const labResults = document.getElementById('labResults');
+    labResults.classList.toggle('expanded');
+    this.textContent = labResults.classList.contains('expanded') ? 'Hide Information' : 'Show All Information';
+  });
+
+  renderPatientList();
+  renderSchedule();
+  renderMessages();
+  renderTransactions();
+  updateDashboard();
+
+  window.switchNavItem = switchNavItem;
+</script>
+</body>
+</html>
